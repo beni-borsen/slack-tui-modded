@@ -35,6 +35,10 @@ slack @anna 'on my way'            # direct message; a unique partial name works
 slack '#deploys' 'deploy ok'       # channel (quote the # in bash; zsh passes it through by default)
 git log -1 --oneline | slack @anna # message from stdin
 slack -n @an hi                    # dry run: who would get it (lists all matches if ambiguous)
+slack status :palm_tree: Holiday until tomorrow  # set your status (expiry as in :status)
+slack status lunch 45m             # a [[status]] template from the config
+slack status / slack status clear  # show / clear it
+slack away / slack back            # presence
 ```
 
 Targets need `@` or `#`. Any other first word is a command, and an unknown one fails without

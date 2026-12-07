@@ -32,6 +32,7 @@ func TestCandidates(t *testing.T) {
 		"'#gen": `\#general`,                        //
 		"#d":    `\#dev,\#digital-udvikling`,        // no subcommands after #
 		"d":     `doctor,\#dev,\#digital-udvikling`, // subcommands first
+		"st":    "status",                           //
 		"":      `\#dev,\#digital-udvikling,\#general`,
 	} {
 		got := strings.Join(candidates(c, word), ",")

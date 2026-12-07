@@ -41,6 +41,14 @@ usage:
                                    a comment there)
   echo text | slack @person      send what comes in on stdin
   slack -n @person message…      dry run: show who it would go to, send nothing
+  slack status                   show your status
+  slack status :emoji: text [expiry]
+                                 set it; expiry: 30m, 2h, 1d, until 17:00,
+                                   until tomorrow
+  slack status <template> [expiry]
+                                 a [[status]] template from the config
+  slack status clear             clear it
+  slack away / slack back        show as away / let Slack decide again
   slack completion bash          print the bash tab-completion script
   slack login                    store your Slack app tokens in the keyring
   slack logout                   remove the stored tokens and cached messages
@@ -98,6 +106,10 @@ func main() {
 			break
 		}
 		err = quickSend(os.Args[2], os.Args[3:], true)
+	case "status":
+		err = statusCmd(os.Args[2:])
+	case "away", "back":
+		err = awayCmd(cmd == "away")
 	default:
 		if !isTarget(cmd) {
 			err = fmt.Errorf("unknown command %q (slack help lists them; message targets need @ or #)", cmd)

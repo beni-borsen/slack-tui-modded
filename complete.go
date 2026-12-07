@@ -31,7 +31,7 @@ _slack() {
 complete -o nosort -F _slack slack
 `
 
-var subcommands = []string{"login", "logout", "doctor", "completion", "-n"}
+var subcommands = []string{"login", "logout", "doctor", "completion", "status", "away", "back", "-n"}
 
 // completeWord prints suggestions for word, one per line, from the local
 // names cache. A stale or missing cache is refreshed in the background so

@@ -377,10 +377,7 @@ func (m *Model) cmdStatus(args string) tea.Cmd {
 	case "clear", "off", "none":
 		return m.sendStatus("", "", time.Time{})
 	}
-	emoji, text, expires, err := m.statusFromTemplate(args, time.Now())
-	if errors.Is(err, errNoTemplate) {
-		emoji, text, expires, err = parseStatus(args, time.Now())
-	}
+	emoji, text, expires, err := ParseStatus(m.cfg.Statuses, args, time.Now())
 	if err != nil {
 		return m.setStatus(err.Error(), true)
 	}
@@ -397,11 +394,25 @@ var errNoTemplate = errors.New("no such template")
 // statusFromTemplate reads "<template> [expiry]": a status from the
 // config, with its expiry replaced when one is given.
 func (m *Model) statusFromTemplate(args string, now time.Time) (emoji, text string, expires time.Time, err error) {
+	return statusFromTemplates(m.cfg.Statuses, args, now)
+}
+
+// ParseStatus reads what follows ":status" (or `slack status`): a template
+// from the config with an optional expiry, else ":emoji: text [expiry]".
+func ParseStatus(templates []config.StatusTemplate, args string, now time.Time) (emoji, text string, expires time.Time, err error) {
+	emoji, text, expires, err = statusFromTemplates(templates, args, now)
+	if errors.Is(err, errNoTemplate) {
+		return parseStatus(args, now)
+	}
+	return emoji, text, expires, err
+}
+
+func statusFromTemplates(templates []config.StatusTemplate, args string, now time.Time) (emoji, text string, expires time.Time, err error) {
 	words := strings.Fields(args)
 	if len(words) == 0 {
 		return "", "", time.Time{}, errNoTemplate
 	}
-	tpl, ok := m.statusTemplate(words[0])
+	tpl, ok := findTemplate(templates, words[0])
 	if !ok {
 		return "", "", time.Time{}, errNoTemplate
 	}
@@ -423,7 +434,11 @@ func (m *Model) statusFromTemplate(args string, now time.Time) (emoji, text stri
 }
 
 func (m *Model) statusTemplate(name string) (config.StatusTemplate, bool) {
-	for _, t := range m.cfg.Statuses {
+	return findTemplate(m.cfg.Statuses, name)
+}
+
+func findTemplate(templates []config.StatusTemplate, name string) (config.StatusTemplate, bool) {
+	for _, t := range templates {
 		if t.Name != "" && strings.EqualFold(t.Name, name) {
 			return t, true
 		}
