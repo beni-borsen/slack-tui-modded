@@ -41,6 +41,9 @@ usage:
                                    a comment there)
   echo text | slack @person      send what comes in on stdin
   slack -n @person message…      dry run: show who it would go to, send nothing
+  slack read '#channel' [--since <ts>|<duration>] [--limit N] [--json]
+                                 print the channel's messages since then
+                                   (default 24h), oldest first; read-only
   slack status                   show your status
   slack status :emoji: text [expiry]
                                  set it; expiry: 30m, 2h, 1d, until 17:00,
@@ -106,6 +109,8 @@ func main() {
 			break
 		}
 		err = quickSend(os.Args[2], os.Args[3:], true)
+	case "read":
+		err = readCmd(os.Args[2:])
 	case "status":
 		err = statusCmd(os.Args[2:])
 	case "away", "back":

@@ -39,6 +39,7 @@ slack status :palm_tree: Holiday until tomorrow  # set your status (expiry as in
 slack status lunch 45m             # a [[status]] template from the config
 slack status / slack status clear  # show / clear it
 slack away / slack back            # presence
+slack read '#alerts' --since 2h --json  # read-only: messages since then, oldest first
 ```
 
 Targets need `@` or `#`. Any other first word is a command, and an unknown one fails without
