@@ -469,6 +469,15 @@ func (m *Model) unreadsKey(k tea.KeyMsg) tea.Cmd {
 		if n > 0 {
 			return m.open(convs[min(max(m.unreads.sel, 0), n-1)].ID)
 		}
+		// Nothing left to open: the way out is the sidebar, whichever
+		// side it is on.
+		if k.String() != "enter" {
+			m.toSidebar(k.String())
+		}
+	case "esc":
+		if !m.sideHidden {
+			m.focus = fSidebar
+		}
 	}
 	m.unreads.sel = min(max(m.unreads.sel, 0), max(n-1, 0))
 	return nil

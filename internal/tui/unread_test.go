@@ -41,3 +41,26 @@ func TestMarkUnread(t *testing.T) {
 		t.Error("reading to the bottom should mark it read again")
 	}
 }
+
+// Once the last unread is marked read, the Unreads pane must still let the
+// cursor out to the sidebar, on either side.
+func TestEmptyUnreadsLeadsToSidebar(t *testing.T) {
+	for _, tc := range []struct {
+		right bool
+		key   string
+	}{{true, "l"}, {false, "h"}, {true, "esc"}, {false, "esc"}} {
+		m := fakeModel(t, 110, 30)
+		m.sideRight = tc.right
+		m.open(unreadsID)
+		for _, c := range m.convs {
+			m.markRead(c.ID)
+		}
+		if n := len(m.unreadConvs()); n != 0 {
+			t.Fatalf("%d unreads left", n)
+		}
+		m.handleKey(key(tc.key))
+		if m.focus != fSidebar {
+			t.Errorf("sidebar right=%v, %s: focus %v, want the sidebar", tc.right, tc.key, m.focus)
+		}
+	}
+}
