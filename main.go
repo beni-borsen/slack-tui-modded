@@ -37,8 +37,8 @@ const usage = `slack — Slack in the terminal (slack-tui)
 usage:
   slack                          start the client
   slack @person message…         send a direct message
-  slack '#channel' message…      send to a channel (quote it: # starts a
-  slack channel message…           comment in the shell, or leave it off)
+  slack '#channel' message…      send to a channel (quote it in bash: # starts
+                                   a comment there)
   echo text | slack @person      send what comes in on stdin
   slack -n @person message…      dry run: show who it would go to, send nothing
   slack completion bash          print the bash tab-completion script
@@ -46,7 +46,8 @@ usage:
   slack logout                   remove the stored tokens and cached messages
   slack doctor                   check tokens, scopes and API access (read-only)
 
-People match on display name, full name or username; a partial name works
+Targets need @ or #; any other first word is a command, and an unknown
+one fails without sending. People match on display name, full name or username; a partial name works
 when only one person matches.
 
 config: %s
@@ -92,8 +93,16 @@ func main() {
 			err = errors.New("usage: slack -n @person message…")
 			break
 		}
+		if !isTarget(os.Args[2]) {
+			err = fmt.Errorf("target %q needs @ (person) or # (channel)", os.Args[2])
+			break
+		}
 		err = quickSend(os.Args[2], os.Args[3:], true)
 	default:
+		if !isTarget(cmd) {
+			err = fmt.Errorf("unknown command %q (slack help lists them; message targets need @ or #)", cmd)
+			break
+		}
 		err = quickSend(cmd, os.Args[2:], false)
 	}
 	if err != nil {

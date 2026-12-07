@@ -32,14 +32,17 @@ Link the binary as `slack` to use it from any shell: `ln -s "$PWD/slack-tui" ~/.
 ```
 slack                              # the client
 slack @anna 'on my way'            # direct message; a unique partial name works
-slack deploys 'deploy ok'          # channel ('#deploys' works too, quoted)
+slack '#deploys' 'deploy ok'       # channel (quote the # in bash; zsh passes it through by default)
 git log -1 --oneline | slack @anna # message from stdin
 slack -n @an hi                    # dry run: who would get it (lists all matches if ambiguous)
 ```
 
+Targets need `@` or `#`. Any other first word is a command, and an unknown one fails without
+sending, so a typo never messages someone by partial-name match.
+
 Tab completion (bash): `slack completion bash > ~/.local/share/bash-completion/completions/slack`.
-It completes `@people` (to their shown name when that's one unique word, else their username) and
-channel names, from `~/.cache/slack-tui/names.json`. The client refreshes that file on start, and
+It completes subcommands, `@people` (to their shown name when that's one unique word, else their username) and
+channels (as `\#name`, so bash doesn't read a comment), from `~/.cache/slack-tui/names.json`. The client refreshes that file on start, and
 completion refreshes it in the background when it's over a day old.
 
 ## Config

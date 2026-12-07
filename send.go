@@ -67,16 +67,13 @@ func resolveTarget(ctx context.Context, c *backend.Client, target string, dry bo
 	case strings.HasPrefix(target, "@"):
 		return findPerson(ctx, c, target[1:], dry)
 	}
-	id, where, err = findChannel(ctx, c, target)
-	if err == nil {
-		return id, where, nil
-	}
-	if id2, where2, err2 := findPerson(ctx, c, target, dry); err2 == nil {
-		return id2, where2, nil
-	} else if !errors.Is(err2, errNotFound) {
-		return "", "", err2
-	}
-	return "", "", fmt.Errorf("no channel or person called %q", target)
+	return "", "", fmt.Errorf("target %q needs @ (person) or # (channel)", target)
+}
+
+// isTarget says whether a first argument is a send target. Anything
+// else is a subcommand, so a typo fails instead of messaging someone.
+func isTarget(arg string) bool {
+	return len(arg) > 1 && (arg[0] == '@' || arg[0] == '#')
 }
 
 // notFound is a target that doesn't exist, as opposed to an API failure.

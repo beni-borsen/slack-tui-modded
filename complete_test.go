@@ -20,15 +20,19 @@ func TestCandidates(t *testing.T) {
 		Channels: []string{"digital-udvikling", "general", "dev"},
 	}
 	for word, want := range map[string]string{
-		"@Benj": "@Benjamin",                    // display name starting with it wins; Anna's surname would shorten the word
-		"@eri":  "@erik.larsen",                 // display name has spaces/quotes: username instead
-		"@lars": "@erik.larsen",                 // a later word of the name
-		"@bo":   "@bo,@bo2",                     // shared display name: usernames keep them apart
-		"@zz":   "",                             //
-		"digi":  "digital-udvikling",            //
-		"udv":   "digital-udvikling",            // word inside a channel name
-		"d":     "doctor,dev,digital-udvikling", // subcommands first
-		"":      "dev,digital-udvikling,general",
+		"@Benj": "@Benjamin",                        // display name starting with it wins; Anna's surname would shorten the word
+		"@eri":  "@erik.larsen",                     // display name has spaces/quotes: username instead
+		"@lars": "@erik.larsen",                     // a later word of the name
+		"@bo":   "@bo,@bo2",                         // shared display name: usernames keep them apart
+		"@zz":   "",                                 //
+		"digi":  `\#digital-udvikling`,              // bare word completes to a channel target
+		"udv":   `\#digital-udvikling`,              // word inside a channel name
+		"#gen":  `\#general`,                        //
+		`\#gen`: `\#general`,                        //
+		"'#gen": `\#general`,                        //
+		"#d":    `\#dev,\#digital-udvikling`,        // no subcommands after #
+		"d":     `doctor,\#dev,\#digital-udvikling`, // subcommands first
+		"":      `\#dev,\#digital-udvikling,\#general`,
 	} {
 		got := strings.Join(candidates(c, word), ",")
 		if got != want {

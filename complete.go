@@ -50,17 +50,21 @@ func candidates(c names.Cache, word string) []string {
 	if q, ok := strings.CutPrefix(word, "@"); ok {
 		return peopleCandidates(c.People, q)
 	}
+	// A channel is typed as #name, \#name or '#name (bash reads a bare
+	// # as a comment); suggestions come back as \#name to survive that.
 	q := strings.ToLower(word)
+	q = strings.TrimPrefix(strings.TrimPrefix(q, "'"), "\\")
+	q, isChan := strings.CutPrefix(q, "#")
 	var out []string
 	for _, s := range subcommands {
-		if strings.HasPrefix(s, q) && q != "" {
+		if strings.HasPrefix(s, q) && q != "" && !isChan {
 			out = append(out, s)
 		}
 	}
 	var chans []string
 	for _, ch := range c.Channels {
 		if strings.HasPrefix(strings.ToLower(ch), q) || wordPrefix(strings.ToLower(ch), q) {
-			chans = append(chans, ch)
+			chans = append(chans, `\#`+ch)
 		}
 	}
 	slices.Sort(chans)

@@ -39,3 +39,14 @@ func TestMatchPerson(t *testing.T) {
 		}
 	}
 }
+
+func TestIsTarget(t *testing.T) {
+	for arg, want := range map[string]bool{
+		"@anna": true, "#general": true,
+		"@": false, "#": false, "general": false, "stauts": false, "doctr": false, "": false,
+	} {
+		if got := isTarget(arg); got != want {
+			t.Errorf("isTarget(%q) = %v, want %v", arg, got, want)
+		}
+	}
+}
